@@ -3,20 +3,21 @@
 
 const URL_API = "http://localhost:5126/api/tareas";
 
-// async: la función trabaja con promesas y siempre devuelve una promesa
+// Pide todas las tareas a la API (GET)
 async function obtenerTareasRemotas() {
   // await espera la respuesta del servidor sin congelar la página
   const respuesta = await fetch(URL_API);
- 
+
+  // fetch solo falla por problemas de red; un 404 o un 500 NO lanzan error solos
   if (!respuesta.ok) {
     throw new Error(`Error HTTP ${respuesta.status}`);
   }
 
-  // La API responde 201 con la tarea creada en el cuerpo
+  // .json() convierte el texto JSON de la respuesta en objetos de JavaScript
   return await respuesta.json();
 }
 
- // Envía una tarea nueva a la API (POST) y devuelve la tarea creada, ya con su id
+// Envía una tarea nueva a la API (POST) y devuelve la tarea creada, ya con su id
 async function crearTareaRemota(tarea) {
   const respuesta = await fetch(URL_API, {
     method: "POST",
@@ -30,12 +31,40 @@ async function crearTareaRemota(tarea) {
       completada: tarea.completada,
     }),
   });
-  
-  // fetch solo falla por problemas de red; un 404 o un 500 NO lanzan error solos
+
   if (!respuesta.ok) {
     throw new Error(`Error HTTP ${respuesta.status}`);
   }
 
-  // .json() convierte el texto JSON de la respuesta en objetos de JavaScript
+  // La API responde 201 con la tarea creada en el cuerpo
   return await respuesta.json();
+}
+
+// Actualiza una tarea en la API (PUT). La API responde 204 sin cuerpo, así que no devuelve nada
+async function actualizarTareaRemota(tarea) {
+  // El id va en la dirección: /api/tareas/2
+  const respuesta = await fetch(`${URL_API}/${tarea.id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      titulo: tarea.titulo,
+      fechaLimite: tarea.fechaLimite === "" ? null : tarea.fechaLimite,
+      completada: tarea.completada,
+    }),
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error HTTP ${respuesta.status}`);
+  }
+}
+
+// Elimina una tarea en la API (DELETE). La API responde 204 sin cuerpo, así que no devuelve nada
+async function eliminarTareaRemota(id) {
+  const respuesta = await fetch(`${URL_API}/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error HTTP ${respuesta.status}`);
+  }
 }
