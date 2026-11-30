@@ -48,6 +48,36 @@ async function alternarCompletada(id) {
   renderizar();
 }
 
+// Cambia el título de una tarea (con una ventana de texto del navegador) y lo guarda en la API
+async function editarTarea(id) {
+  const tarea = tareas.find((t) => t.id === id);
+
+  if (!tarea) {
+    return;
+  }
+
+  // prompt muestra un cuadro con el texto actual; devuelve null si se cancela
+  const nuevoTitulo = prompt("Editar tarea:", tarea.titulo);
+
+  if (nuevoTitulo === null || nuevoTitulo.trim() === "") {
+    return; // cancelado o vacío: no se cambia nada
+  }
+
+  try {
+    // Mandamos a la API una copia de la tarea con el título nuevo
+    await actualizarTareaRemota({ ...tarea, titulo: nuevoTitulo.trim() });
+
+    // Solo si la API aceptó el cambio, lo reflejamos en el estado de la web
+    tarea.titulo = nuevoTitulo.trim();
+    mostrarEstado(""); // limpia un posible mensaje de error anterior
+  } catch (error) {
+    console.error("No se pudo editar la tarea:", error);
+    mostrarEstado("No se pudo guardar el cambio. Intenta de nuevo.", true);
+  }
+
+  renderizar();
+}
+
 // ===== Crea el elemento <li> de una tarea =====
 function crearElementoTarea(tarea) {
   const li = document.createElement("li");
@@ -59,8 +89,6 @@ function crearElementoTarea(tarea) {
   check.id = `tarea-${tarea.id}`;
   check.className = "tarea-check";
   check.checked = tarea.completada;
-
-  // NUEVO: cuando el usuario marca o desmarca la casilla, actualizamos la tarea
   check.addEventListener("change", () => alternarCompletada(tarea.id));
 
   // Texto de la tarea (enlazado a la casilla con htmlFor)
@@ -77,20 +105,26 @@ function crearElementoTarea(tarea) {
     label.append(fecha);
   }
 
+  // NUEVO: botón de editar
+  const btnEditar = document.createElement("button");
+  btnEditar.type = "button";
+  btnEditar.className = "btn-editar";
+  btnEditar.setAttribute("aria-label", "Editar tarea");
+  btnEditar.textContent = "Editar";
+  btnEditar.addEventListener("click", () => editarTarea(tarea.id));
+
   // Botón de eliminar
   const btnEliminar = document.createElement("button");
   btnEliminar.type = "button";
   btnEliminar.className = "btn-eliminar";
   btnEliminar.setAttribute("aria-label", "Eliminar tarea");
   btnEliminar.textContent = "Eliminar";
-
-  // NUEVO: al hacer clic, elimina esta tarea
   btnEliminar.addEventListener("click", () => eliminarTarea(tarea.id));
 
-  li.append(check, label, btnEliminar);
+  // NUEVO: el botón Editar va antes del de Eliminar
+  li.append(check, label, btnEditar, btnEliminar);
   return li;
 }
-
 // NUEVO: devuelve solo las tareas que corresponden al filtro elegido
 function obtenerTareasVisibles() {
   if (filtroActual === "pendientes") {
