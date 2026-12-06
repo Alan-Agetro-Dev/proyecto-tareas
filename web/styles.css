@@ -195,6 +195,18 @@ button:focus-visible {
   text-decoration: underline;
 }
 
+/* Botón Editar: mismo aspecto que Eliminar, pero con el color de acento */
+.btn-editar {
+  border: none;
+  background: transparent;
+  color: var(--acento);
+  font-size: 0.9rem;
+}
+
+.btn-editar:hover {
+  text-decoration: underline;
+}
+
 /* ===== Mensajes ===== */
 
 .mensaje-estado {
