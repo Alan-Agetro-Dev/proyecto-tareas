@@ -7,7 +7,9 @@ builder.Services.AddCors(opciones =>
 {
     opciones.AddPolicy(PoliticaWeb, politica =>
     {
-        politica.WithOrigins("http://127.0.0.1:5500", "http://localhost:5500")
+       politica.WithOrigins(
+                    "http://127.0.0.1:5500", "http://localhost:5500",
+                    "http://127.0.0.1:2222", "http://localhost:2222")
                 .AllowAnyHeader()   // por ejemplo, Content-Type: application/json
                 .AllowAnyMethod();  // GET, POST, PUT y DELETE
     });
