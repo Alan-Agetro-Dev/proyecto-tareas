@@ -37,9 +37,14 @@ proyecto-tareas/
 
 ## Cómo ejecutar la parte web
 
+La web carga y guarda las tareas en la API, así que **primero hay que arrancar la API** (ver la sección siguiente).
+
 1. Clona el repositorio.
-2. Abre la carpeta `web/`.
-3. Abre `index.html` en el navegador (o usa la extensión Live Server de VS Code).
+2. Arranca la API siguiendo los pasos de la sección "Cómo ejecutar la API".
+3. Comprueba que la dirección de `URL_API` en `web/api.js` use el mismo puerto que muestra la terminal de la API.
+4. Abre `web/index.html` con la extensión **Live Server** de VS Code (clic derecho, *Open with Live Server*).
+
+> No abrir `index.html` con doble clic: el navegador bloquea las peticiones a la API (CORS). La API solo acepta los orígenes configurados en `api/TareasApi/Program.cs`.
 
 ## Cómo ejecutar la API
 
