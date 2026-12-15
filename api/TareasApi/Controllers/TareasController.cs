@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TareasApi.Data;
 using TareasApi.Models;
 
 namespace TareasApi.Controllers;
@@ -7,31 +9,29 @@ namespace TareasApi.Controllers;
 [Route("api/[controller]")] // la ruta es /api/tareas
 public class TareasController : ControllerBase
 {
-    // Lista en memoria, solo de ejemplo. Más adelante vendrá de SQL Server.
-    private static readonly List<Tarea> _tareas = new()
-    {
-        new Tarea { Id = 1, Titulo = "Repasar async/await en JavaScript", FechaLimite = new DateOnly(2026, 11, 15), Completada = false },
-        new Tarea { Id = 2, Titulo = "Instalar el SDK de .NET", Completada = true },
-        new Tarea { Id = 3, Titulo = "Crear la base de datos en SQL Server", FechaLimite = new DateOnly(2026, 11, 30), Completada = false },
-    };
+    private readonly TareasDbContext _contexto;
 
-    // Contador para dar un id único a cada tarea nueva
-    private static int _siguienteId = 4;
+    // Inyección de dependencias: ASP.NET Core entrega el contexto ya configurado
+    public TareasController(TareasDbContext contexto)
+    {
+        _contexto = contexto;
+    }
 
     // GET /api/tareas
     [HttpGet]
-    public ActionResult<IEnumerable<Tarea>> ObtenerTodas()
+    public async Task<ActionResult<IEnumerable<Tarea>>> ObtenerTodas()
     {
-        return Ok(_tareas); // 200 con la lista en JSON
+        // ToListAsync ejecuta un SELECT en SQL Server y devuelve la lista
+        var tareas = await _contexto.Tareas.OrderBy(t => t.Id).ToListAsync();
+        return Ok(tareas);
     }
 
     // GET /api/tareas/2
-    // {id:int} exige que el id sea un número entero
     [HttpGet("{id:int}")]
-    public ActionResult<Tarea> ObtenerPorId(int id)
+    public async Task<ActionResult<Tarea>> ObtenerPorId(int id)
     {
-        // FirstOrDefault (LINQ) devuelve la primera tarea que cumple, o null si no hay
-        var tarea = _tareas.FirstOrDefault(t => t.Id == id);
+        // FindAsync busca por llave primaria; devuelve null si no existe
+        var tarea = await _contexto.Tareas.FindAsync(id);
 
         if (tarea is null)
         {
@@ -42,22 +42,22 @@ public class TareasController : ControllerBase
     }
 
     // POST /api/tareas
-    // El cuerpo de la petición (JSON) se convierte automáticamente en un objeto Tarea
     [HttpPost]
-    public ActionResult<Tarea> Crear(Tarea nueva)
+    public async Task<ActionResult<Tarea>> Crear(Tarea nueva)
     {
-        nueva.Id = _siguienteId++; // el servidor decide el id, no el cliente
-        _tareas.Add(nueva);
+        nueva.Id = 0; // el id lo genera SQL Server (IDENTITY); se ignora el que mande el cliente
 
-        // 201 Created, con la dirección de la tarea nueva y la tarea en el cuerpo
+        _contexto.Tareas.Add(nueva);          // marca la tarea para insertarla
+        await _contexto.SaveChangesAsync();   // ejecuta el INSERT; nueva.Id ya trae el valor real
+
         return CreatedAtAction(nameof(ObtenerPorId), new { id = nueva.Id }, nueva);
     }
 
     // PUT /api/tareas/2
     [HttpPut("{id:int}")]
-    public IActionResult Actualizar(int id, Tarea datos)
+    public async Task<IActionResult> Actualizar(int id, Tarea datos)
     {
-        var tarea = _tareas.FirstOrDefault(t => t.Id == id);
+        var tarea = await _contexto.Tareas.FindAsync(id);
 
         if (tarea is null)
         {
@@ -68,21 +68,24 @@ public class TareasController : ControllerBase
         tarea.FechaLimite = datos.FechaLimite;
         tarea.Completada = datos.Completada;
 
-        return NoContent(); // 204: se hizo, y no hay nada que devolver
+        await _contexto.SaveChangesAsync();   // EF Core detecta qué cambió y hace el UPDATE
+
+        return NoContent(); // 204
     }
 
     // DELETE /api/tareas/2
     [HttpDelete("{id:int}")]
-    public IActionResult Eliminar(int id)
+    public async Task<IActionResult> Eliminar(int id)
     {
-        var tarea = _tareas.FirstOrDefault(t => t.Id == id);
+        var tarea = await _contexto.Tareas.FindAsync(id);
 
         if (tarea is null)
         {
             return NotFound();
         }
 
-        _tareas.Remove(tarea);
+        _contexto.Tareas.Remove(tarea);
+        await _contexto.SaveChangesAsync();   // ejecuta el DELETE
 
         return NoContent();
     }
