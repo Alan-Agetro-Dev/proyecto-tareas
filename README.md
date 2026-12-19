@@ -31,7 +31,7 @@ proyecto-tareas/
 - [x] Parte 2: JavaScript (agregar, marcar, editar, eliminar, filtrar y ordenar tareas) y peticiones con `fetch`
 - [x] Parte 3: API en C# con ASP.NET Core (CRUD en memoria) y CORS
 - [x] Parte 4: integración de la web con la API (leer, crear, marcar, editar y eliminar tareas)
-- [ ] Parte 5: base de datos en SQL Server y persistencia con EF Core
+- [x] Parte 5: base de datos en SQL Server y persistencia con EF Core
 - [ ] Parte 6: DTOs, validaciones, servicios, repositorios, pruebas y seguridad
 - [ ] Parte 7: app móvil con React Native
 
