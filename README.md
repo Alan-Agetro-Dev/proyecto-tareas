@@ -46,6 +46,25 @@ La web carga y guarda las tareas en la API, así que **primero hay que arrancar 
 
 > No abrir `index.html` con doble clic: el navegador bloquea las peticiones a la API (CORS). La API solo acepta los orígenes configurados en `api/TareasApi/Program.cs`.
 
+## Cómo preparar la base de datos
+
+Requiere SQL Server (probado con SQL Server 2022) y SQL Server Management Studio (SSMS).
+
+1. Abre SSMS y conéctate a tu instancia.
+2. Ejecuta el script `database/01_crear_tareas.sql`. Crea la base `TareasDb` y la tabla `Tareas`, y se puede ejecutar varias veces sin error.
+3. Crea el archivo `api/TareasApi/appsettings.Development.json` con la cadena de conexión. Este archivo **no se sube al repositorio**, así que hay que crearlo en cada equipo:
+
+```json
+{
+  "ConnectionStrings": {
+    "TareasDb": "Server=Acerblue\\SQLEXPRESS;Database=TareasDb;Trusted_Connection=True;TrustServerCertificate=True"
+  }
+}
+```
+
+
+4. Al arrancar la API, la terminal debe mostrar `Conexión a TareasDb: OK`.
+
 ## Cómo ejecutar la API
 
 Requiere el SDK de .NET (probado con .NET 10).
