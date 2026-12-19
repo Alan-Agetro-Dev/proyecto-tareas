@@ -67,12 +67,14 @@ Requiere SQL Server (probado con SQL Server 2022) y SQL Server Management Studio
 
 ## Cómo ejecutar la API
 
-Requiere el SDK de .NET (probado con .NET 10).
+Requiere el SDK de .NET (probado con .NET 10) y la base de datos ya preparada (ver la sección anterior).
 
 1. Abre una terminal en `api/TareasApi`.
-2. Ejecuta `dotnet run`.
-3. Abre en el navegador la dirección que muestra la terminal (`Now listening on: ...`) seguida de `/api/tareas`.
+2. Ejecuta `dotnet run`. La terminal debe mostrar `Conexión a TareasDb: OK` y la línea `Now listening on: ...`.
+3. Abre en el navegador esa dirección seguida de `/api/tareas`. Debe mostrar la lista de tareas en JSON.
 
-Endpoints disponibles por ahora (los datos viven en memoria): `GET /api/tareas`, `GET /api/tareas/{id}`, `POST /api/tareas`, `PUT /api/tareas/{id}` y `DELETE /api/tareas/{id}`.
+Endpoints disponibles (los datos se guardan en SQL Server): `GET /api/tareas`, `GET /api/tareas/{id}`, `POST /api/tareas`, `PUT /api/tareas/{id}` y `DELETE /api/tareas/{id}`.
 
-> Las instrucciones de las demás partes se irán agregando a medida que avance el proyecto.
+> Si cambia el puerto de la API, actualiza `URL_API` en `web/api.js`. Si Live Server usa un puerto distinto de 5500 o 2222, agrégalo en `WithOrigins` de `api/TareasApi/Program.cs` y reinicia la API.
+
+> Si agregas paquetes de Entity Framework Core, instala la serie 10.0 (por ejemplo `--version 10.0.15`): la serie 11 requiere .NET 11 y no es compatible con este proyecto.
