@@ -3,6 +3,24 @@
 
 const URL_API = "http://localhost:5126/api/tareas";
 
+// NUEVO: lee los mensajes de validación que manda la API en un error 400.
+// Devuelve un texto con los mensajes, o "Error HTTP ..." si no puede leerlos.
+async function leerMensajeError(respuesta) {
+  try {
+    const datos = await respuesta.json();
+
+    // En un 400 de validación, datos.errors es un objeto: { Titulo: ["mensaje 1", ...] }
+    if (datos.errors) {
+      // Object.values saca las listas de mensajes, flat() las junta y join() las une en un texto
+      return Object.values(datos.errors).flat().join(" ");
+    }
+  } catch {
+    // Si el cuerpo no es JSON, seguimos con el mensaje genérico
+  }
+
+  return `Error HTTP ${respuesta.status}`;
+}
+
 // Pide todas las tareas a la API (GET)
 async function obtenerTareasRemotas() {
   // await espera la respuesta del servidor sin congelar la página
@@ -33,7 +51,8 @@ async function crearTareaRemota(tarea) {
   });
 
   if (!respuesta.ok) {
-    throw new Error(`Error HTTP ${respuesta.status}`);
+    // NUEVO: el mensaje del error ahora es el que manda la API
+    throw new Error(await leerMensajeError(respuesta));
   }
 
   // La API responde 201 con la tarea creada en el cuerpo
@@ -54,7 +73,8 @@ async function actualizarTareaRemota(tarea) {
   });
 
   if (!respuesta.ok) {
-    throw new Error(`Error HTTP ${respuesta.status}`);
+    // NUEVO: el mensaje del error ahora es el que manda la API
+    throw new Error(await leerMensajeError(respuesta));
   }
 }
 
