@@ -41,7 +41,7 @@ async function alternarCompletada(id) {
     mostrarEstado(""); // limpia un posible mensaje de error anterior
   } catch (error) {
     console.error("No se pudo actualizar la tarea:", error);
-    mostrarEstado("No se pudo guardar el cambio. Intenta de nuevo.", true);
+    mostrarEstado(mensajeDeError(error, "No se pudo guardar el cambio. Intenta de nuevo."), true);
   }
 
   // Se dibuja siempre: si falló, la casilla vuelve a mostrar su estado real
@@ -72,7 +72,7 @@ async function editarTarea(id) {
     mostrarEstado(""); // limpia un posible mensaje de error anterior
   } catch (error) {
     console.error("No se pudo editar la tarea:", error);
-    mostrarEstado("No se pudo guardar el cambio. Intenta de nuevo.", true);
+    mostrarEstado(mensajeDeError(error, "No se pudo guardar el cambio. Intenta de nuevo."), true);
   }
 
   renderizar();
@@ -246,6 +246,17 @@ function convertirTareaRemota(remota) {
     fechaLimite: remota.fechaLimite ?? "",
     completada: remota.completada,
   };
+}
+
+// Decide qué mensaje enseñar al usuario cuando falla una petición.
+// - Si la API mandó un mensaje de validación (por ejemplo "El título es obligatorio."), se muestra tal cual.
+// - Si es un fallo técnico (red caída o "Error HTTP ..."), se muestra el mensaje genérico.
+function mensajeDeError(error, mensajeGenerico) {
+  if (error instanceof TypeError || error.message.startsWith("Error HTTP")) {
+    return mensajeGenerico;
+  }
+
+  return error.message;
 }
 
 // Muestra un mensaje de estado; con texto vacío lo oculta
