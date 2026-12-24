@@ -1,5 +1,6 @@
-using Microsoft.EntityFrameworkCore;   // NUEVO
-using TareasApi.Data;                  // NUEVO
+using Microsoft.EntityFrameworkCore;
+using TareasApi.Data;
+using TareasApi.Errores;               // NUEVO
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,9 +20,13 @@ builder.Services.AddCors(opciones =>
     });
 });
 
-// NUEVO: registra el contexto de EF Core, con la cadena "TareasDb" de appsettings
+// Registra el contexto de EF Core, con la cadena "TareasDb" de appsettings
 builder.Services.AddDbContext<TareasDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("TareasDb")));
+
+// NUEVO: registra nuestro manejador de errores y el formato estándar de errores (ProblemDetails)
+builder.Services.AddExceptionHandler<ManejadorExcepciones>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -29,7 +34,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// NUEVO (temporal): al arrancar, comprueba si la API puede conectarse a SQL Server
+// Comprueba si la API puede conectarse a SQL Server al arrancar (temporal)
 using (var alcance = app.Services.CreateScope())
 {
     var contexto = alcance.ServiceProvider.GetRequiredService<TareasDbContext>();
@@ -46,6 +51,9 @@ using (var alcance = app.Services.CreateScope())
         Console.WriteLine($"Conexión a TareasDb: FALLÓ ({ex.Message})");
     }
 }
+
+// NUEVO: debe ir primero en el pipeline, para atrapar los errores de todo lo que viene después
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
