@@ -3,7 +3,7 @@
 
 const URL_API = "http://localhost:5126/api/tareas";
 
-// NUEVO: lee los mensajes de validación que manda la API en un error 400.
+// Lee el mensaje de error que manda la API.
 // Devuelve un texto con los mensajes, o "Error HTTP ..." si no puede leerlos.
 async function leerMensajeError(respuesta) {
   try {
@@ -11,8 +11,12 @@ async function leerMensajeError(respuesta) {
 
     // En un 400 de validación, datos.errors es un objeto: { Titulo: ["mensaje 1", ...] }
     if (datos.errors) {
-      // Object.values saca las listas de mensajes, flat() las junta y join() las une en un texto
       return Object.values(datos.errors).flat().join(" ");
+    }
+
+    // NUEVO: en un error del servidor (500) la API manda un ProblemDetails con title y detail
+    if (respuesta.status >= 500 && datos.title) {
+      return datos.detail ? `${datos.title} ${datos.detail}` : datos.title;
     }
   } catch {
     // Si el cuerpo no es JSON, seguimos con el mensaje genérico
@@ -28,7 +32,8 @@ async function obtenerTareasRemotas() {
 
   // fetch solo falla por problemas de red; un 404 o un 500 NO lanzan error solos
   if (!respuesta.ok) {
-    throw new Error(`Error HTTP ${respuesta.status}`);
+    // NUEVO: ahora el mensaje viene de la API cuando lo hay
+    throw new Error(await leerMensajeError(respuesta));
   }
 
   // .json() convierte el texto JSON de la respuesta en objetos de JavaScript
@@ -51,7 +56,6 @@ async function crearTareaRemota(tarea) {
   });
 
   if (!respuesta.ok) {
-    // NUEVO: el mensaje del error ahora es el que manda la API
     throw new Error(await leerMensajeError(respuesta));
   }
 
@@ -73,7 +77,6 @@ async function actualizarTareaRemota(tarea) {
   });
 
   if (!respuesta.ok) {
-    // NUEVO: el mensaje del error ahora es el que manda la API
     throw new Error(await leerMensajeError(respuesta));
   }
 }
@@ -85,6 +88,7 @@ async function eliminarTareaRemota(id) {
   });
 
   if (!respuesta.ok) {
-    throw new Error(`Error HTTP ${respuesta.status}`);
+    // NUEVO: mismo tratamiento que las demás funciones
+    throw new Error(await leerMensajeError(respuesta));
   }
 }
