@@ -183,59 +183,6 @@ formTarea.addEventListener("submit", async (evento) => {
   
 });
 
-// Actualiza una tarea en la API (PUT). La API responde 204 sin cuerpo, así que no devuelve nada
-async function actualizarTareaRemota(tarea) {
-  // El id va en la dirección: /api/tareas/2
-  const respuesta = await fetch(`${URL_API}/${tarea.id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      titulo: tarea.titulo,
-      // La API espera null cuando no hay fecha; en la web usamos "" para "sin fecha"
-      fechaLimite: tarea.fechaLimite === "" ? null : tarea.fechaLimite,
-      completada: tarea.completada,
-    }),
-  });
-
-  if (!respuesta.ok) {
-    throw new Error(`Error HTTP ${respuesta.status}`);
-  }
-}
-
-// Elimina una tarea en la API y, si salió bien, también de la pantalla
-async function eliminarTarea(id) {
-  try {
-    // Primero se borra en la API; si falla, salta al catch y la tarea se queda en la lista
-    await eliminarTareaRemota(id);
-
-    // findIndex devuelve la posición de la tarea en el arreglo, o -1 si no existe
-    const indice = tareas.findIndex((t) => t.id === id);
-
-    if (indice !== -1) {
-      tareas.splice(indice, 1); // splice quita 1 elemento a partir de esa posición
-    }
-
-    mostrarEstado(""); // limpia un posible mensaje de error anterior
-  } catch (error) {
-    console.error("No se pudo eliminar la tarea:", error);
-    mostrarEstado("No se pudo eliminar la tarea. Intenta de nuevo.", true);
-  }
-
-  renderizar(); // dibuja la lista con el estado actual
-}
- // ===== Clic en un filtro (fuera del formulario, se registra una sola vez)=====
-botonesFiltro.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    filtroActual = boton.dataset.filtro; // lee el data-filtro del HTML
-
-    // Deja la clase "activo" solo en el botón pulsado
-    botonesFiltro.forEach((b) => b.classList.toggle("activo", b === boton));
-
-    renderizar();
-  });
-});
-
-
 // Adapta una tarea de la API ({ id, titulo, fechaLimite, completada })
 // al formato que usa nuestra aplicación
 function convertirTareaRemota(remota) {
