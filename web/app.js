@@ -205,6 +205,18 @@ formTarea.addEventListener("submit", async (evento) => {
   
 });
 
+// ===== Clic en un filtro (fuera del formulario, se registra una sola vez) =====
+botonesFiltro.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    filtroActual = boton.dataset.filtro; // lee el data-filtro del HTML
+
+    // Deja la clase "activo" solo en el botón pulsado
+    botonesFiltro.forEach((b) => b.classList.toggle("activo", b === boton));
+
+    renderizar();
+  });
+});
+
 // Adapta una tarea de la API ({ id, titulo, fechaLimite, completada })
 // al formato que usa nuestra aplicación
 function convertirTareaRemota(remota) {
