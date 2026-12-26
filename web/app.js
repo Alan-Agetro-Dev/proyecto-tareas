@@ -175,7 +175,7 @@ function renderizar() {
 }
 
 // ===== Envío del formulario =====
-// ===== Envío del formulario =====
+
 formTarea.addEventListener("submit", async (evento) => {
   evento.preventDefault();
 
@@ -200,7 +200,7 @@ formTarea.addEventListener("submit", async (evento) => {
     inputTitulo.focus();
   } catch (error) {
     console.error("No se pudo crear la tarea:", error);
-    mostrarEstado("No se pudo guardar la tarea. Intenta de nuevo.", true);
+    mostrarEstado(mensajeDeError(error, "No se pudo guardar la tarea. Intenta de nuevo."), true);
   }
   
 });
