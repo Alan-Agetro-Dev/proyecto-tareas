@@ -78,6 +78,28 @@ async function editarTarea(id) {
   renderizar();
 }
 
+// Elimina una tarea en la API y, si salió bien, también de la pantalla
+async function eliminarTarea(id) {
+  try {
+    // Primero se borra en la API; si falla, salta al catch y la tarea se queda en la lista
+    await eliminarTareaRemota(id);
+
+    // findIndex devuelve la posición de la tarea en el arreglo, o -1 si no existe
+    const indice = tareas.findIndex((t) => t.id === id);
+
+    if (indice !== -1) {
+      tareas.splice(indice, 1); // splice quita 1 elemento a partir de esa posición
+    }
+
+    mostrarEstado(""); // limpia un posible mensaje de error anterior
+  } catch (error) {
+    console.error("No se pudo eliminar la tarea:", error);
+    mostrarEstado(mensajeDeError(error, "No se pudo eliminar la tarea. Intenta de nuevo."), true);
+  }
+
+  renderizar(); // dibuja la lista con el estado actual
+}
+
 // ===== Crea el elemento <li> de una tarea =====
 function crearElementoTarea(tarea) {
   const li = document.createElement("li");
@@ -230,7 +252,8 @@ async function cargarTareasIniciales() {
     mostrarEstado(""); // todo salió bien: oculta el mensaje
   } catch (error) {
     console.error("No se pudieron cargar las tareas:", error);
-    mostrarEstado("No se pudieron cargar las tareas. Revisa tu conexión.", true);
+    // NUEVO: si falló el servidor se muestra su mensaje; si es una caída de red, el aviso de conexión
+    mostrarEstado(mensajeDeError(error, "No se pudieron cargar las tareas. Revisa tu conexión."), true);
   } finally {
     renderizar(); // se ejecuta siempre, haya salido bien o mal
   }
