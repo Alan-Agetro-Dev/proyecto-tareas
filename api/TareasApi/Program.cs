@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using TareasApi.Data;
-using TareasApi.Errores;               // NUEVO
+using TareasApi.Errores;        
+using TareasApi.Repositorios;
+using TareasApi.Servicios;       // NUEVO
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,11 @@ builder.Services.AddCors(opciones =>
 // Registra el contexto de EF Core, con la cadena "TareasDb" de appsettings
 builder.Services.AddDbContext<TareasDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("TareasDb")));
+
+// Registra el repositorio y el servicio en la inyección de dependencias.
+// Scoped = se crea una instancia por cada petición HTTP (igual que el DbContext).
+builder.Services.AddScoped<ITareasRepositorio, TareasRepositorio>();
+builder.Services.AddScoped<ITareasServicio, TareasServicio>();
 
 // NUEVO: registra nuestro manejador de errores y el formato estándar de errores (ProblemDetails)
 builder.Services.AddExceptionHandler<ManejadorExcepciones>();
